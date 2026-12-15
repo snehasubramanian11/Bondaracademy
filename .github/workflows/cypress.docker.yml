@@ -1,6 +1,4 @@
-
 name: Bondar Academy Cypress Docker CI
-
 on:
   push:
     branches: [main]
