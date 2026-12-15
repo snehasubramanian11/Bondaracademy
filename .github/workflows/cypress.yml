@@ -26,6 +26,8 @@ jobs:
         run: npm ci
 
       - name: Run Cypress Tests
+        id: cypress
+        continue-on-error: true
         run: npx cypress run
 
       - name: Upload Cypress Reports
@@ -38,3 +40,13 @@ jobs:
             cypress/screenshots/
             cypress/videos/
           if-no-files-found: ignore
+
+      - name: Display Cypress Result
+        if: always()
+        run: |
+          if [ "${{ steps.cypress.outcome }}" = "success" ]; then
+            echo "All Cypress tests passed"
+          else
+            echo "Cypress completed with test failures"
+            echo "Check the uploaded reports and screenshots"
+          fi

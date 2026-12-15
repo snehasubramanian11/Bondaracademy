@@ -1,0 +1,32 @@
+version: 2.1
+orbs:
+  cypress: cypress-io/cypress@6
+jobs:
+  cypress-tests:
+    executor: cypress/default
+
+    steps:
+      - checkout
+
+      - cypress/install
+
+      - run:
+          name: Execute Cypress Test Suite
+          command: npx cypress run
+
+      - store_artifacts:
+          path: cypress/reports
+          destination: reports
+
+      - store_artifacts:
+          path: cypress/screenshots
+          destination: screenshots
+
+      - store_artifacts:
+          path: cypress/videos
+          destination: videos
+
+workflows:
+  bondar-academy-pipeline:
+    jobs:
+      - cypress-tests
