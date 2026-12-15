@@ -1,0 +1,52 @@
+
+name: Bondar Academy Cypress Automation
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  cypress-tests:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Run Cypress Tests
+        id: cypress
+        continue-on-error: true
+        run: npx cypress run
+
+      - name: Upload Cypress Reports
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: bondar-cypress-reports
+          path: |
+            cypress/reports/
+            cypress/screenshots/
+            cypress/videos/
+          if-no-files-found: ignore
+
+      - name: Display Cypress Result
+        if: always()
+        run: |
+          if [ "${{ steps.cypress.outcome }}" = "success" ]; then
+            echo "All Cypress tests passed"
+          else
+            echo "Cypress completed with test failures"
+            echo "Check the uploaded reports and screenshots"
+          fi
