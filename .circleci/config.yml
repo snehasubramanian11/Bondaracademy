@@ -5,7 +5,6 @@ jobs:
   cypress-tests:
     docker:
       - image: cypress/included:16.3.0
-        entrypoint: [""]
 
     steps:
       - checkout
