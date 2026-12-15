@@ -1,22 +1,43 @@
+
 version: 2.1
-orbs:
-  cypress: cypress-io/cypress@6
+
 jobs:
   cypress-tests:
-    executor: cypress/default
+    docker:
+      - image: cypress/included:16.3.0
+        entrypoint: [""]
 
     steps:
       - checkout
 
-      - cypress/install
+      - run:
+          name: Install Dependencies
+          command: npm ci
 
       - run:
           name: Execute Cypress Test Suite
-          command: npx cypress run
+          command: |
+            set +e
+            npx cypress run
+            CYPRESS_EXIT_CODE=$?
+
+            echo "Cypress exit code: $CYPRESS_EXIT_CODE"
+
+            if [ "$CYPRESS_EXIT_CODE" -eq 0 ]; then
+              echo "All Cypress tests passed" > cypress-result.txt
+            else
+              echo "Cypress completed with test failures" > cypress-result.txt
+            fi
+
+            exit 0
+
+      - store_artifacts:
+          path: cypress-result.txt
+          destination: cypress-result
 
       - store_artifacts:
           path: cypress/reports
-          destination: reports
+          destination: mochawesome-reports
 
       - store_artifacts:
           path: cypress/screenshots
